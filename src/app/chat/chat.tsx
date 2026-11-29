@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { displayTitle, relativeTime, sourceName } from "@/lib/items";
-import { ArrowUpIcon, BackIcon, ChevronDownIcon, ComposeIcon, SourceMark, SparkIcon } from "../ui/icons";
+import { ArrowUpIcon, BackIcon, ChevronDownIcon, ComposeIcon, HistoryIcon, SourceMark, SparkIcon } from "../ui/icons";
 import { Thumb } from "../ui/thumb";
 import { TopBar } from "../ui/top-bar";
 
@@ -18,7 +18,7 @@ type Source = {
   image_url: string | null;
   created_at: string;
 };
-type Msg = { role: "user" | "assistant"; content: string; sources?: Source[]; error?: boolean };
+export type Msg = { role: "user" | "assistant"; content: string; sources?: Source[]; error?: boolean };
 
 const SUGGESTIONS = ["O que eu salvei esta semana?", "Resuma os posts sobre tecnologia", "Tem alguma receita salva?"];
 
@@ -78,10 +78,21 @@ function Answer({ msg }: { msg: Msg }) {
   );
 }
 
-export function Chat({ itemId, itemTitle }: { itemId?: string; itemTitle?: string }) {
+export function Chat({
+  itemId,
+  itemTitle,
+  sessionId: initialSessionId,
+  initialMessages = [],
+}: {
+  itemId?: string;
+  itemTitle?: string;
+  sessionId?: string;
+  initialMessages?: Msg[];
+}) {
   const router = useRouter();
-  const [messages, setMessages] = useState<Msg[]>([]);
-  const [input, setInput] = useState(itemId ? "Resuma este item e me explique o contexto." : "");
+  const [messages, setMessages] = useState<Msg[]>(initialMessages);
+  const [sessionId, setSessionId] = useState(initialSessionId);
+  const [input, setInput] = useState(itemId && !initialMessages.length ? "Resuma este item e me explique o contexto." : "");
   const [pending, setPending] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLTextAreaElement>(null);
@@ -158,12 +169,14 @@ export function Chat({ itemId, itemTitle }: { itemId?: string; itemTitle?: strin
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           itemId,
+          sessionId,
           messages: next.filter((m) => !m.error).map(({ role, content }) => ({ role, content })),
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Algo deu errado.");
       setMessages([...next, { role: "assistant", content: data.answer, sources: data.sources }]);
+      if (data.sessionId) setSessionId(data.sessionId);
     } catch (err) {
       setMessages([...next, { role: "assistant", content: (err as Error).message, error: true }]);
     } finally {
@@ -172,20 +185,22 @@ export function Chat({ itemId, itemTitle }: { itemId?: string; itemTitle?: strin
   }
 
   function newChat() {
-    if (itemId) router.push("/chat");
-    else {
-      setMessages([]);
-      setInput("");
-    }
+    // Conversa nova em branco; a atual fica guardada no histórico.
+    router.push(`/chat?novo=${Date.now()}`);
   }
 
   return (
     <div className="chat">
       <TopBar
         left={
-          <Link href={itemId ? `/item/${itemId}` : "/"} className="pill-btn" aria-label="Voltar">
-            <BackIcon />
-          </Link>
+          <>
+            <Link href="/" className="pill-btn" aria-label="Voltar">
+              <BackIcon />
+            </Link>
+            <Link href="/chat/historico" className="pill-btn" aria-label="Conversas anteriores">
+              <HistoryIcon />
+            </Link>
+          </>
         }
         right={
           <button type="button" className="pill-btn" aria-label="Nova conversa" onClick={newChat}>

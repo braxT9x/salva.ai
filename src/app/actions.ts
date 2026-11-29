@@ -134,6 +134,13 @@ export async function organizeBatch(): Promise<OrganizeState> {
   }
 }
 
+export async function deleteChat(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const supabase = await createClient();
+  await supabase.from("chat_sessions").delete().eq("id", id); // as mensagens vão junto
+  revalidatePath("/chat", "layout");
+}
+
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({

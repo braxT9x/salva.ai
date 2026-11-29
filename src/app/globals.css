@@ -644,3 +644,12 @@ button.is-pending { gap: 8px; }
 
 /* Enquanto o chat está aberto, a página de trás não rola (evita a tela trepidar no iPhone). */
 html.lock-scroll, html.lock-scroll body { overflow: hidden; overscroll-behavior: none; height: 100%; }
+
+/* Histórico de conversas */
+.history-row { display: flex; align-items: center; }
+.grow-link { flex: 1; min-width: 0; }
+.history-text { display: grid; gap: 2px; min-width: 0; }
+.history-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-delete { width: 48px; height: 52px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.history-delete:active { color: var(--danger); }
+.chat .pill-group > a + a, .chat .pill-group > button + button { margin-left: 0; }

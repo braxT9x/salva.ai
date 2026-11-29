@@ -82,6 +82,12 @@ export const ComposeIcon = (p: P) => (
     <path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z" />
   </Svg>
 );
+export const HistoryIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4" />
+    <path d="M12 7.5V12l3 2" />
+  </Svg>
+);
 export const TagIcon = (p: P) => (
   <Svg {...p}>
     <path d="M3.5 12.6V5a1.5 1.5 0 0 1 1.5-1.5h7.6l8 8a1.5 1.5 0 0 1 0 2.1l-7 7a1.5 1.5 0 0 1-2.1 0z" />
