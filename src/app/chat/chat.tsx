@@ -28,7 +28,11 @@ export function Chat({ itemId, itemTitle }: { itemId?: string; itemTitle?: strin
   const [pending, setPending] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, pending]);
+  useEffect(() => {
+    // Em chaves de propósito: no Chrome novo scrollIntoView devolve uma Promise, e o React
+    // trataria esse retorno como função de limpeza (era a causa da tela de erro).
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, pending]);
 
   async function send(text: string) {
     const question = text.trim();
@@ -46,7 +50,7 @@ export function Chat({ itemId, itemTitle }: { itemId?: string; itemTitle?: strin
           messages: next.filter((m) => !m.error).map(({ role, content }) => ({ role, content })),
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Algo deu errado.");
       setMessages([...next, { role: "assistant", content: data.answer, sources: data.sources }]);
     } catch (err) {
