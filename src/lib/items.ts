@@ -11,6 +11,7 @@ export type Item = {
   tags: string[];
   created_at: string;
   folder_id?: string | null;
+  summary?: string | null;
 };
 
 export type Folder = { id: string; name: string; icon: string | null; created_at: string };

@@ -6,6 +6,7 @@ import { BackIcon, LogoutIcon } from "../ui/icons";
 import { TopBar } from "../ui/top-bar";
 import { deleteToken } from "./actions";
 import { CopyText } from "./copy-text";
+import { OrganizeButton } from "./organize";
 import { TokenForm } from "./token-form";
 
 export const metadata = { title: "Configurações · Salva Aí" };
@@ -32,6 +33,15 @@ export default async function ConfigPage() {
       />
 
       <h1 className="large-title">Ajustes</h1>
+
+      <section>
+        <h2>Organização automática</h2>
+        <p className="muted">
+          Tudo que você salva é organizado sozinho em alguns segundos: a IA escolhe a pasta (e cria uma nova se
+          precisar), coloca etiquetas e escreve um resumo curto. Use o botão para organizar o que você salvou antes.
+        </p>
+        <OrganizeButton />
+      </section>
 
       <section>
         <h2>1. Seu token pessoal</h2>

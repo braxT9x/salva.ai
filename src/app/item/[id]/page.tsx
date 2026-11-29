@@ -12,8 +12,9 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const supabase = await createClient();
 
-  // Tenta com a pasta; se a coluna ainda não existir no banco, busca sem ela.
-  let res = await supabase.from("items").select(`${ITEM_FIELDS},folder_id`).eq("id", id).maybeSingle();
+  // Tenta com pasta e resumo; se as colunas ainda não existirem no banco, busca sem elas.
+  let res = await supabase.from("items").select(`${ITEM_FIELDS},folder_id,summary`).eq("id", id).maybeSingle();
+  if (res.error) res = await supabase.from("items").select(`${ITEM_FIELDS},folder_id`).eq("id", id).maybeSingle();
   if (res.error) res = await supabase.from("items").select(ITEM_FIELDS).eq("id", id).maybeSingle();
   const item = res.data as Item | null;
   if (!item) notFound();
@@ -60,6 +61,11 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
       <h1 className="detail-title">
         <a href={item.url} target="_blank" rel="noreferrer">{title}</a>
       </h1>
+      {item.summary && (
+        <p className="ai-summary">
+          <SparkIcon size={16} /> {item.summary}
+        </p>
+      )}
       {item.description && item.description !== item.title && <p className="detail-desc">{item.description}</p>}
 
       <div className="detail-actions">

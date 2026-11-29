@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
+import { classifyQuietly } from "@/lib/classify";
 import { extractUrl, getMetadata, parseTags } from "@/lib/metadata";
 import { createClient } from "@supabase/supabase-js";
 
@@ -58,6 +59,8 @@ export async function POST(req: NextRequest) {
   }
 
   const meta = await getMetadata(url);
+  const note = String(body.note ?? "").trim() || null;
+  const tags = parseTags(body.tags);
   const { data, error } = await supabase
     .rpc("save_item", {
       p_token: token,
@@ -69,8 +72,8 @@ export async function POST(req: NextRequest) {
       p_author: meta.author,
       p_image_url: meta.image_url,
       p_site_name: meta.site_name,
-      p_note: String(body.note ?? "").trim() || null,
-      p_tags: parseTags(body.tags),
+      p_note: note,
+      p_tags: tags,
     })
     .single<{ id: string; title: string | null }>();
 
@@ -79,5 +82,7 @@ export async function POST(req: NextRequest) {
     const message = status === 401 ? "Token inválido." : error.message;
     return NextResponse.json({ error: message }, { status, headers: CORS });
   }
+  // Responde já e organiza em segundo plano (pasta, etiquetas, resumo).
+  after(() => classifyQuietly(supabase, { id: data.id, ...meta, note, tags }, token));
   return NextResponse.json({ ok: true, id: data.id, title: data.title }, { headers: CORS });
 }

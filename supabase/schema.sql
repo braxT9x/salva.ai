@@ -112,3 +112,73 @@ create policy "dono vê e edita as próprias pastas" on public.folders
   for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 alter table public.items add column if not exists folder_id uuid references public.folders (id) on delete set null;
 create index if not exists items_folder_idx on public.items (folder_id);
+
+-- Categorização automática: resumo, marca de "já organizado" e funções usadas pelo servidor.
+alter table public.items add column if not exists summary text;
+alter table public.items add column if not exists ai_at timestamptz;
+
+-- Dono pelo login do app ou pelo token do Atalho/extensão.
+create or replace function public.owner_of(p_token text) returns uuid
+language sql security definer set search_path = '' stable as $$
+  select coalesce(
+    auth.uid(),
+    (select t.user_id from public.api_tokens t
+      where p_token is not null and t.token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex'))
+  );
+$$;
+
+-- Pastas e etiquetas mais usadas, para a IA reaproveitar.
+create or replace function public.ai_context(p_token text default null) returns jsonb
+language plpgsql security definer set search_path = '' stable as $$
+declare v_user uuid := public.owner_of(p_token);
+begin
+  if v_user is null then raise exception 'sem permissão' using errcode = '28000'; end if;
+  return jsonb_build_object(
+    'folders', coalesce((select jsonb_agg(f.name order by f.created_at) from public.folders f where f.user_id = v_user), '[]'::jsonb),
+    'tags', coalesce((select jsonb_agg(t) from (
+        select tag as t from public.items i, unnest(i.tags) tag
+        where i.user_id = v_user group by tag order by count(*) desc limit 60) s), '[]'::jsonb)
+  );
+end;
+$$;
+
+-- Aplica o resultado da IA num item. Não tira o item de uma pasta que você escolheu.
+create or replace function public.apply_ai(
+  p_item uuid,
+  p_token text default null,
+  p_folder text default null,
+  p_create_folder boolean default true,
+  p_tags text[] default '{}',
+  p_summary text default null,
+  p_title text default null
+) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_user uuid := public.owner_of(p_token);
+  v_folder uuid;
+  v_name text := nullif(btrim(left(p_folder, 40)), '');
+begin
+  if v_user is null or not exists (select 1 from public.items where id = p_item and user_id = v_user) then
+    raise exception 'sem permissão' using errcode = '28000';
+  end if;
+  if v_name is not null then
+    select id into v_folder from public.folders where user_id = v_user and lower(name) = lower(v_name) limit 1;
+    if v_folder is null and p_create_folder then
+      insert into public.folders (user_id, name) values (v_user, v_name) returning id into v_folder;
+    end if;
+  end if;
+  update public.items i set
+    folder_id = coalesce(i.folder_id, v_folder),
+    tags = (select coalesce(array_agg(distinct t), '{}') from unnest(i.tags || coalesce(p_tags, '{}')) t where btrim(t) <> ''),
+    summary = coalesce(nullif(btrim(p_summary), ''), i.summary),
+    title = coalesce(nullif(btrim(p_title), ''), i.title),
+    ai_at = now()
+  where i.id = p_item;
+end;
+$$;
+
+revoke all on function public.owner_of from public;
+revoke all on function public.ai_context from public;
+revoke all on function public.apply_ai from public;
+grant execute on function public.ai_context to anon, authenticated;
+grant execute on function public.apply_ai to anon, authenticated;

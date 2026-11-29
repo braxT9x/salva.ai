@@ -11,7 +11,7 @@ const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-2.5-fla
 );
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export async function generate(system: string, messages: ChatMessage[]): Promise<string> {
+export async function generate(system: string, messages: ChatMessage[], json = false): Promise<string> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("Falta configurar a chave GEMINI_API_KEY na Vercel.");
 
@@ -21,7 +21,9 @@ export async function generate(system: string, messages: ChatMessage[]): Promise
       role: m.role === "assistant" ? "model" : "user",
       parts: [{ text: m.content }],
     })),
-    generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
+    generationConfig: json
+      ? { temperature: 0.2, maxOutputTokens: 8192, responseMimeType: "application/json" }
+      : { temperature: 0.4, maxOutputTokens: 2048 },
   });
 
   let data: any = {};
