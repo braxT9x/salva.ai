@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Salva Aí",
+  "version": "0.1.0",
+  "description": "Salve a página ou o link no seu Salva Aí com um clique.",
+  "action": {
+    "default_title": "Salvar no Salva Aí",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "background": { "service_worker": "background.js" },
+  "options_page": "options.html",
+  "permissions": ["activeTab", "contextMenus", "storage", "notifications"],
+  "host_permissions": ["https://*/*", "http://localhost/*"],
+  "commands": {
+    "save-page": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Salvar a página atual"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8" /><link rel="stylesheet" href="style.css" /></head>
+<body>
+  <main class="popup">
+    <div class="row">
+      <div class="brand"><img src="icons/icon48.png" alt="" />Salva Aí</div>
+      <a href="#" id="open-app">Abrir app</a>
+    </div>
+    <div class="page"><strong id="title">…</strong><span id="url"></span></div>
+    <label>Etiquetas <input id="tags" placeholder="ideias, ler depois" autocomplete="off" /></label>
+    <label>Nota <textarea id="note" rows="2" placeholder="Por que salvou?"></textarea></label>
+    <div class="row">
+      <a href="#" id="open-options">Configurar</a>
+      <button id="save">Salvar</button>
+    </div>
+    <div class="status" id="status"></div>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

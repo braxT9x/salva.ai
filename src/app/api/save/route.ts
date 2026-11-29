@@ -31,6 +31,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Token inválido." }, { status: 401, headers: CORS });
   }
 
+  // O token fica guardado só como hash no banco; as funções token_ok e save_item conferem.
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { auth: { persistSession: false } },
+  );
+  const { data: ok } = await supabase.rpc("token_ok", { p_token: token });
+  if (ok !== true) {
+    return NextResponse.json({ error: "Token inválido." }, { status: 401, headers: CORS });
+  }
+
   let body: Record<string, unknown> = {};
   const type = req.headers.get("content-type") ?? "";
   try {
@@ -44,17 +55,6 @@ export async function POST(req: NextRequest) {
   const url = extractUrl(String(body.url ?? body.text ?? ""));
   if (!url) {
     return NextResponse.json({ error: "Nenhum link encontrado." }, { status: 400, headers: CORS });
-  }
-
-  // O token fica guardado só como hash no banco; as funções token_ok e save_item conferem.
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { persistSession: false } },
-  );
-  const { data: ok } = await supabase.rpc("token_ok", { p_token: token });
-  if (ok !== true) {
-    return NextResponse.json({ error: "Token inválido." }, { status: 401, headers: CORS });
   }
 
   const meta = await getMetadata(url);
