@@ -1,27 +1,86 @@
 :root {
-  --bg: #f7f6f3; --surface: #fff; --text: #1d1c1a; --muted: #6d6a64;
-  --line: #e6e3dd; --accent: #e8572a; --danger: #c0392b; --ok: #2e7d32;
+  --bg: #f2f2f7; --surface: #fff; --surface-2: #e9e9ee; --text: #111113; --muted: #8a8a8e;
+  --line: rgba(60, 60, 67, 0.14); --accent: #e8572a; --accent-soft: rgba(232, 87, 42, 0.12);
+  --danger: #e5484d; --ok: #2f9e55;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #151514; --surface: #1f1e1c; --text: #f0eee9; --muted: #a09c94; --line: #2f2d2a; --accent: #f06a3f; --danger: #e5675a; --ok: #66bb6a; }
+  :root {
+    --bg: #161618; --surface: #222225; --surface-2: #2c2c2e; --text: #f5f5f7; --muted: #8e8e93;
+    --line: rgba(255, 255, 255, 0.09); --accent: #f26a3d; --accent-soft: rgba(242, 106, 61, 0.18);
+    --danger: #ff6369; --ok: #4cc777;
+  }
 }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-.popup { width: 340px; padding: 14px; display: grid; gap: 10px; }
-.options { max-width: 520px; margin: 32px auto; padding: 0 16px; display: grid; gap: 12px; }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
-.brand img { width: 20px; height: 20px; }
-.page { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
-.page strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.page span { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
-input, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
-input:focus, textarea:focus { outline: none; border-color: var(--accent); }
-button { padding: 9px 14px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-button:disabled { opacity: .6; }
-.row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-a { color: var(--accent); }
-.status { min-height: 18px; font-size: 13px; }
-.status.ok { color: var(--ok); }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; overflow-x: hidden; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Popup */
+.popup { width: 360px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+.brand img { width: 22px; height: 22px; border-radius: 6px; }
+.pill {
+  padding: 5px 12px; border-radius: 999px; background: var(--accent-soft);
+  color: var(--accent); font-weight: 600; font-size: 13px;
+}
+.pill:hover { text-decoration: none; filter: brightness(1.05); }
+
+.page {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+}
+.favicon { width: 20px; height: 20px; border-radius: 5px; flex: none; margin-top: 1px; }
+.page-text { display: grid; gap: 3px; flex: 1; }
+.page-text strong {
+  font-size: 14px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.page-text span { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.extras { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.extras summary {
+  cursor: pointer; list-style: none; padding: 11px 14px; font-weight: 500;
+  display: flex; align-items: center; gap: 6px;
+}
+.extras summary::-webkit-details-marker { display: none; }
+.extras summary::before { content: "›"; color: var(--muted); font-size: 18px; line-height: 1; transition: transform 0.15s; }
+.extras[open] summary::before { transform: rotate(90deg); }
+.extras summary span { color: var(--muted); font-weight: 400; }
+.extras-body { display: grid; gap: 10px; padding: 0 14px 14px; }
+
+label { display: grid; gap: 5px; font-size: 12px; font-weight: 500; color: var(--muted); }
+input, textarea {
+  width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg); color: var(--text); font: inherit; font-size: 14px;
+}
+textarea { resize: vertical; }
+input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+button.primary {
+  width: 100%; padding: 12px 16px; border: 0; border-radius: 12px;
+  background: var(--accent); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+button.primary:hover { filter: brightness(1.06); }
+button:disabled { opacity: 0.55; cursor: default; filter: none; }
+
+.status { margin: -2px 0 0; min-height: 18px; font-size: 12px; color: var(--muted); text-align: center; }
+.status.ok { color: var(--ok); font-weight: 600; font-size: 13px; }
 .status.err { color: var(--danger); }
+.foot { display: flex; justify-content: center; border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; }
+
+/* Página de configuração */
+.options-body { min-height: 100vh; }
+.options { max-width: 480px; margin: 48px auto; padding: 0 20px; display: grid; gap: 14px; }
+.brand.big { font-size: 22px; }
+.brand.big img { width: 32px; height: 32px; border-radius: 8px; }
+.muted { color: var(--muted); margin: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
+.options .status { text-align: left; }
+button.primary:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }

@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="pt-BR">
 <head><meta charset="utf-8" /><title>Salva Aí · Configurar</title><link rel="stylesheet" href="style.css" /></head>
-<body>
+<body class="options-body">
   <main class="options">
-    <div class="brand"><img src="icons/icon48.png" alt="" />Configurar o Salva Aí</div>
-    <p>Gere um token na tela <strong>Configurações</strong> do app e cole aqui.</p>
-    <label>Endereço do app <input id="appUrl" placeholder="https://salvaai-three.vercel.app" /></label>
-    <label>Token <input id="token" type="password" placeholder="salva_..." autocomplete="off" /></label>
-    <div class="row"><span class="status" id="status"></span><button id="save">Salvar e testar</button></div>
+    <div class="brand big"><img src="icons/icon48.png" alt="" />Configurar o Salva Aí</div>
+    <p class="muted">No app, abra <strong>Ajustes</strong>, gere um token chamado “Chrome” e cole aqui.</p>
+    <section class="card">
+      <label>Endereço do app <input id="appUrl" placeholder="https://salvaai-three.vercel.app" /></label>
+      <label>Token <input id="token" type="password" placeholder="salva_..." autocomplete="off" /></label>
+      <button id="save" class="primary">Salvar e testar</button>
+      <p class="status" id="status"></p>
+    </section>
   </main>
   <script type="module" src="options.js"></script>
 </body>
