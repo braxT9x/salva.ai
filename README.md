@@ -19,29 +19,25 @@ Funciona no computador e no iPhone (instalado na tela de início).
 
 ### 1. Banco de dados e login (Supabase, grátis)
 
-1. Crie uma conta em [supabase.com](https://supabase.com) e um projeto novo (região: São Paulo).
-2. Vá em **SQL Editor → New query**, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e clique em **Run**.
-3. Vá em **Authentication → Users → Add user → Create new user**, coloque seu e-mail e uma senha, e marque **Auto Confirm User**.
-4. Ainda em **Authentication → Sign In / Providers**, desligue **Allow new users to sign up** (assim só você entra).
-5. Anote:
-   - Em **Project Settings → API**: a `Project URL`, a `anon public` key e a `service_role` key.
-   - Em **Authentication → Users**: o `User UID` do seu usuário.
+1. Crie um projeto em [supabase.com](https://supabase.com) (região: São Paulo).
+2. Em **SQL Editor → New query**, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e clique em **Run**.
+3. Em **Authentication → Users → Add user → Create new user**, coloque seu e-mail e uma senha e marque **Auto Confirm User**.
+4. Em **Authentication → Sign In / Providers**, desligue **Allow new users to sign up** (assim só você entra).
 
 ### 2. Hospedagem (Vercel, grátis)
 
-1. Entre em [vercel.com](https://vercel.com) com sua conta do GitHub e clique em **Add New → Project**.
-2. Escolha o repositório `salva.ai`.
-3. Em **Environment Variables**, adicione as variáveis do arquivo [`.env.example`](.env.example):
+1. Em [vercel.com](https://vercel.com), **Add New → Project** e escolha o repositório `salva.ai`.
+2. Em **Environment Variables**, adicione as duas do [`.env.example`](.env.example) (URL e anon key do Supabase).
+3. **Deploy**.
 
-   | Variável | Valor |
-   | --- | --- |
-   | `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon public key |
-   | `SUPABASE_SERVICE_ROLE_KEY` | service_role key |
-   | `SALVA_OWNER_ID` | seu User UID |
-   | `SALVA_API_TOKEN` | um texto longo e aleatório (ex.: gere em [1password.com/password-generator](https://1password.com/password-generator), 40+ caracteres) |
+### Token para o Atalho e a extensão
 
-4. Clique em **Deploy**. No fim você ganha um endereço tipo `salva-ai.vercel.app`.
+O token pessoal fica guardado no banco só como hash. Para criar um, rode no SQL Editor (troque os valores):
+
+```sql
+insert into public.api_tokens (token_hash, user_id, label)
+values (encode(extensions.digest('SEU-TOKEN-LONGO', 'sha256'), 'hex'), 'SEU-USER-UID', 'iphone');
+```
 
 ### 3. Instalar no iPhone
 
@@ -62,7 +58,7 @@ npm run dev                  # abre em http://localhost:3000
 
 ```
 POST /api/save
-Authorization: Bearer <SALVA_API_TOKEN>
+Authorization: Bearer <seu token pessoal>
 Content-Type: application/json
 
 { "url": "https://x.com/...", "tags": "ideias, ler depois", "note": "opcional" }

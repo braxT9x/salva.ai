@@ -1,13 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { timingSafeEqual } from "node:crypto";
 import { extractUrl, getMetadata, parseTags } from "@/lib/metadata";
-import { createServiceClient } from "@/lib/supabase/server";
+import { createClient } from "@supabase/supabase-js";
 
 /**
  * Salva um link vindo do Atalho do iPhone ou da extensão do Chrome.
  *
  * POST /api/save
- * Authorization: Bearer <SALVA_API_TOKEN>
+ * Authorization: Bearer <seu token pessoal>
  * Corpo (JSON ou formulário): { "url": "...", "note"?: "...", "tags"?: "a, b" }
  * "url" também pode ser um texto qualquer que contenha um link.
  */
@@ -18,14 +17,8 @@ const CORS = {
   "access-control-allow-headers": "authorization, content-type",
 };
 
-function authorized(req: NextRequest): boolean {
-  const expected = process.env.SALVA_API_TOKEN;
-  if (!expected || expected.length < 16) return false;
-  const header = req.headers.get("authorization") ?? "";
-  const given = header.replace(/^Bearer\s+/i, "").trim();
-  const a = Buffer.from(given);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+function tokenFrom(req: NextRequest): string {
+  return (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
 }
 
 export async function OPTIONS() {
@@ -33,7 +26,8 @@ export async function OPTIONS() {
 }
 
 export async function POST(req: NextRequest) {
-  if (!authorized(req)) {
+  const token = tokenFrom(req);
+  if (token.length < 20) {
     return NextResponse.json({ error: "Token inválido." }, { status: 401, headers: CORS });
   }
 
@@ -52,20 +46,38 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Nenhum link encontrado." }, { status: 400, headers: CORS });
   }
 
+  // O token fica guardado só como hash no banco; as funções token_ok e save_item conferem.
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { auth: { persistSession: false } },
+  );
+  const { data: ok } = await supabase.rpc("token_ok", { p_token: token });
+  if (ok !== true) {
+    return NextResponse.json({ error: "Token inválido." }, { status: 401, headers: CORS });
+  }
+
   const meta = await getMetadata(url);
-  const { data, error } = await createServiceClient()
-    .from("items")
-    .insert({
-      ...meta,
-      user_id: process.env.SALVA_OWNER_ID,
-      note: String(body.note ?? "").trim() || null,
-      tags: parseTags(body.tags),
+  const { data, error } = await supabase
+    .rpc("save_item", {
+      p_token: token,
+      p_url: meta.url,
+      p_source: meta.source,
+      p_title: meta.title,
+      p_description: meta.description,
+      p_content: meta.content,
+      p_author: meta.author,
+      p_image_url: meta.image_url,
+      p_site_name: meta.site_name,
+      p_note: String(body.note ?? "").trim() || null,
+      p_tags: parseTags(body.tags),
     })
-    .select("id, title")
-    .single();
+    .single<{ id: string; title: string | null }>();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500, headers: CORS });
+    const status = error.code === "28000" ? 401 : 500;
+    const message = status === 401 ? "Token inválido." : error.message;
+    return NextResponse.json({ error: message }, { status, headers: CORS });
   }
   return NextResponse.json({ ok: true, id: data.id, title: data.title }, { headers: CORS });
 }
