@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { deleteItem, signOut } from "./actions";
 import { AddForm } from "./add-form";
+import { AutoRefresh } from "./auto-refresh";
 import { createClient } from "@/lib/supabase/server";
 
 type Item = {
@@ -79,6 +80,7 @@ export default async function Home({
 
   return (
     <main className="wrap">
+      <AutoRefresh />
       <header className="top">
         <Link href="/" className="brand">
           <span className="brand-mark" aria-hidden />
