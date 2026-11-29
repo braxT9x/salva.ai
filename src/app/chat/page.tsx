@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { displayTitle } from "@/lib/items";
-import { Chat, type Msg } from "./chat";
+import { Chat, type ChatItem, type Msg } from "./chat";
 
 export const metadata = { title: "Chat · Salva Aí" };
 
@@ -14,14 +14,14 @@ type Params = { item?: string; s?: string; novo?: string };
  * - sem nada: continua a última conversa
  */
 export default async function ChatPage({ searchParams }: { searchParams: Promise<Params> }) {
-  const { item, s, novo } = await searchParams;
+  const { item: itemParam, s, novo } = await searchParams;
   const supabase = await createClient();
 
   let sessionId: string | undefined;
-  let itemId = item;
+  let itemId = itemParam;
   let messages: Msg[] = [];
 
-  if (!item && !novo) {
+  if (!itemParam && !novo) {
     const query = supabase.from("chat_sessions").select("id,item_id");
     const { data: session } = s
       ? await query.eq("id", s).maybeSingle()
@@ -43,20 +43,24 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
     }
   }
 
-  let itemTitle: string | undefined;
+  let item: ChatItem | undefined;
   if (itemId) {
-    const { data } = await supabase.from("items").select("title,url").eq("id", itemId).maybeSingle();
-    if (data) itemTitle = displayTitle(data);
+    const { data } = await supabase
+      .from("items")
+      .select("id,title,url,source,site_name,image_url,created_at")
+      .eq("id", itemId)
+      .maybeSingle();
+    if (data) item = { ...data, title: displayTitle(data) } as ChatItem;
   }
 
   return (
     <main className="screen chat-screen">
       <Chat
-        key={sessionId ?? `novo-${novo ?? item ?? ""}`}
+        key={sessionId ?? `novo-${novo ?? itemParam ?? ""}`}
         sessionId={sessionId}
         initialMessages={messages}
-        itemId={itemId}
-        itemTitle={itemTitle}
+        item={item}
+        autoSummarize={!!item && !sessionId}
       />
     </main>
   );

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { displayTitle, relativeTime, sourceName } from "@/lib/items";
-import { ArrowUpIcon, BackIcon, ChevronDownIcon, ComposeIcon, HistoryIcon, SourceMark, SparkIcon } from "../ui/icons";
+import { ArrowUpIcon, BackIcon, ChevronDownIcon, ComposeIcon, HistoryIcon, ReplyIcon, SourceMark, SparkIcon } from "../ui/icons";
 import { Thumb } from "../ui/thumb";
 import { TopBar } from "../ui/top-bar";
 
@@ -18,7 +18,19 @@ type Source = {
   image_url: string | null;
   created_at: string;
 };
+export type ChatItem = {
+  id: string;
+  title: string;
+  url: string;
+  source: string;
+  site_name: string | null;
+  image_url: string | null;
+  created_at: string;
+};
+
 export type Msg = { role: "user" | "assistant"; content: string; sources?: Source[]; error?: boolean };
+
+const SUMMARY_PROMPT = "Resuma este item e me explique o contexto.";
 
 const SUGGESTIONS = ["O que eu salvei esta semana?", "Resuma os posts sobre tecnologia", "Tem alguma receita salva?"];
 
@@ -79,20 +91,22 @@ function Answer({ msg }: { msg: Msg }) {
 }
 
 export function Chat({
-  itemId,
-  itemTitle,
+  item,
+  autoSummarize = false,
   sessionId: initialSessionId,
   initialMessages = [],
 }: {
-  itemId?: string;
-  itemTitle?: string;
+  item?: ChatItem;
+  autoSummarize?: boolean;
   sessionId?: string;
   initialMessages?: Msg[];
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState<Msg[]>(initialMessages);
   const [sessionId, setSessionId] = useState(initialSessionId);
-  const [input, setInput] = useState(itemId && !initialMessages.length ? "Resuma este item e me explique o contexto." : "");
+  const itemId = item?.id;
+  const [input, setInput] = useState("");
+  const autoSent = useRef(false);
   const [pending, setPending] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLTextAreaElement>(null);
@@ -156,6 +170,15 @@ export function Chat({
     el.style.height = Math.min(el.scrollHeight, 140) + "px";
   }, [input]);
 
+  useEffect(() => {
+    // Veio do botão "Resumir com IA": já pede o resumo do item, como uma resposta a ele.
+    if (autoSummarize && !autoSent.current) {
+      autoSent.current = true;
+      send(SUMMARY_PROMPT);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSummarize]);
+
   async function send(text: string) {
     const question = text.trim();
     if (!question || pending) return;
@@ -210,18 +233,40 @@ export function Chat({
       />
 
       <div className="chat-log">
-        {messages.length === 0 && (
+        {item && (
+          <Link href={`/item/${item.id}`} className="quote-card">
+            <Thumb item={item} className="quote-thumb" />
+            <div className="row-body">
+              <div className="row-meta">
+                <span className="row-source">
+                  <SourceMark source={item.source} />
+                  <span>{sourceName(item)}</span>
+                </span>
+                <time>{relativeTime(item.created_at)}</time>
+              </div>
+              <p className="cite-title">{item.title}</p>
+            </div>
+          </Link>
+        )}
+        {messages.length === 0 && !item && (
           <div className="chat-empty">
             <SparkIcon size={34} className="chat-empty-icon" />
-            <h1>{itemTitle ? "Vamos falar deste item" : "O que você quer achar?"}</h1>
+            <h1>{item ? "Vamos falar deste item" : "O que você quer achar?"}</h1>
             <p className="hint">
-              {itemTitle ? <strong>{itemTitle}</strong> : "Pergunte qualquer coisa sobre o que você salvou."}
+              {item ? "Pergunte o que quiser sobre ele." : "Pergunte qualquer coisa sobre o que você salvou."}
             </p>
           </div>
         )}
         {messages.map((m, i) =>
           m.role === "user" ? (
-            <div key={i} className="bubble">{m.content}</div>
+            <div key={i} className="bubble">
+              {item && i === 0 && (
+                <span className="bubble-quote">
+                  <ReplyIcon size={14} /> {item.title}
+                </span>
+              )}
+              {m.content}
+            </div>
           ) : (
             <Answer key={i} msg={m} />
           ),
@@ -242,6 +287,15 @@ export function Chat({
               {s}
             </button>
           ))}
+        </div>
+      )}
+
+      {item && messages.length > 0 && (
+        <div className="reply-bar">
+          <ReplyIcon size={15} />
+          <span>
+            Sobre <strong>{item.title}</strong>
+          </span>
         </div>
       )}
 

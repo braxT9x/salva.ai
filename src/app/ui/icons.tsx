@@ -88,6 +88,12 @@ export const HistoryIcon = (p: P) => (
     <path d="M12 7.5V12l3 2" />
   </Svg>
 );
+export const ReplyIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M9.5 6 4 11.5 9.5 17" />
+    <path d="M4.5 11.5H14a6 6 0 0 1 6 6V19" />
+  </Svg>
+);
 export const TagIcon = (p: P) => (
   <Svg {...p}>
     <path d="M3.5 12.6V5a1.5 1.5 0 0 1 1.5-1.5h7.6l8 8a1.5 1.5 0 0 1 0 2.1l-7 7a1.5 1.5 0 0 1-2.1 0z" />
