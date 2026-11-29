@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Salva Aí",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Salve a página ou o link no seu Salva Aí com um clique.",
   "action": {
     "default_title": "Salvar no Salva Aí",
@@ -9,7 +9,7 @@
     "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
   },
   "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
-  "background": { "service_worker": "background.js" },
+  "background": { "service_worker": "background.js", "type": "module" },
   "options_page": "options.html",
   "permissions": ["activeTab", "contextMenus", "storage", "notifications"],
   "host_permissions": ["https://*/*", "http://localhost/*"],
