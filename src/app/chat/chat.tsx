@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { displayTitle, relativeTime, sourceName } from "@/lib/items";
-import { ArrowUpIcon, BackIcon, ChevronDownIcon, ComposeIcon, SourceMark } from "../ui/icons";
+import { ArrowUpIcon, BackIcon, ChevronDownIcon, ComposeIcon, SourceMark, SparkIcon } from "../ui/icons";
 import { Thumb } from "../ui/thumb";
 import { TopBar } from "../ui/top-bar";
 
@@ -93,6 +93,31 @@ export function Chat({ itemId, itemTitle }: { itemId?: string; itemTitle?: strin
   }, [messages, pending]);
 
   useEffect(() => {
+    // No iPhone o teclado não encolhe a página: acompanha a área visível (visualViewport)
+    // para a caixa de texto e as sugestões ficarem logo acima do teclado.
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    if (!vv) return;
+    const update = () => {
+      root.style.setProperty("--vvh", `${vv.height}px`);
+      root.style.setProperty("--vvtop", `${vv.offsetTop}px`);
+      root.toggleAttribute("data-keyboard", window.innerHeight - vv.height > 120);
+    };
+    update();
+    document.body.style.overflow = "hidden";
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+      root.style.removeProperty("--vvh");
+      root.style.removeProperty("--vvtop");
+      root.removeAttribute("data-keyboard");
+      document.body.style.overflow = "";
+    };
+  }, []);
+
+  useEffect(() => {
     // A caixa de texto cresce com o texto, até um limite.
     const el = boxRef.current;
     if (!el) return;
@@ -149,27 +174,16 @@ export function Chat({ itemId, itemTitle }: { itemId?: string; itemTitle?: strin
         }
       />
 
-      {messages.length === 0 && (
-        <div className="chat-empty">
-          <h1 className="large-title">{itemTitle ? "Resumir" : "Chat"}</h1>
-          {itemTitle ? (
-            <p className="hint">
-              Conversando sobre: <strong>{itemTitle}</strong>
-            </p>
-          ) : (
-            <>
-              <p className="hint">Pergunte qualquer coisa sobre o que você salvou.</p>
-              <div className="chips">
-                {SUGGESTIONS.map((s) => (
-                  <button key={s} type="button" className="chip" onClick={() => send(s)}>{s}</button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
       <div className="chat-log">
+        {messages.length === 0 && (
+          <div className="chat-empty">
+            <SparkIcon size={34} className="chat-empty-icon" />
+            <h1>{itemTitle ? "Vamos falar deste item" : "O que você quer achar?"}</h1>
+            <p className="hint">
+              {itemTitle ? <strong>{itemTitle}</strong> : "Pergunte qualquer coisa sobre o que você salvou."}
+            </p>
+          </div>
+        )}
         {messages.map((m, i) =>
           m.role === "user" ? (
             <div key={i} className="bubble">{m.content}</div>
@@ -180,6 +194,16 @@ export function Chat({ itemId, itemTitle }: { itemId?: string; itemTitle?: strin
         {pending && <div className="answer typing">Procurando nos seus salvos…</div>}
         <div ref={endRef} />
       </div>
+
+      {messages.length === 0 && !itemId && (
+        <div className="suggestions" role="list">
+          {SUGGESTIONS.map((s) => (
+            <button key={s} type="button" role="listitem" className="suggestion-card" onClick={() => send(s)}>
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
 
       <form
         className="composer glass"
