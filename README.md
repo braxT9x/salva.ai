@@ -67,4 +67,4 @@ O campo `url` também aceita um texto qualquer que contenha um link (o que o men
 
 1. ~~Base do app~~
 2. ~~Atalho do iPhone no menu Compartilhar + extensão do Chrome~~
-3. Agente (Claude) para buscar e resumir o que foi salvo
+3. ~~Agente para buscar e resumir o que foi salvo~~ (Gemini, plano grátis: crie a chave em https://aistudio.google.com/apikey e coloque em `GEMINI_API_KEY` na Vercel)
