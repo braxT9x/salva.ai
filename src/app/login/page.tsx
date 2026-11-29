@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { signIn, type FormState } from "../actions";
+import { SubmitButton } from "../ui/submit-button";
 
 export default function LoginPage() {
   const [state, action, pending] = useActionState<FormState, FormData>(signIn, {});
@@ -17,7 +18,7 @@ export default function LoginPage() {
       <form action={action} className="login-form">
         <input name="email" type="email" placeholder="E-mail" required autoComplete="email" />
         <input name="password" type="password" placeholder="Senha" required autoComplete="current-password" />
-        <button type="submit" className="btn-primary" disabled={pending}>{pending ? "Entrando…" : "Entrar"}</button>
+        <SubmitButton className="btn-primary" pendingText="Entrando…">Entrar</SubmitButton>
         {state.error && <p className="error">{state.error}</p>}
       </form>
     </main>

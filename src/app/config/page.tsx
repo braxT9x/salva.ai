@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
 import { BackIcon, LogoutIcon } from "../ui/icons";
+import { SubmitButton } from "../ui/submit-button";
 import { TopBar } from "../ui/top-bar";
 import { deleteToken } from "./actions";
 import { CopyText } from "./copy-text";
@@ -62,7 +63,7 @@ export default async function ConfigPage() {
                 </span>
                 <form action={deleteToken}>
                   <input type="hidden" name="id" value={t.id} />
-                  <button className="link-btn danger" type="submit">Apagar</button>
+                  <SubmitButton className="link-btn danger">Apagar</SubmitButton>
                 </form>
               </li>
             ))}
@@ -130,9 +131,9 @@ export default async function ConfigPage() {
       </section>
 
       <form action={signOut}>
-        <button type="submit" className="btn-secondary wide danger-text">
+        <SubmitButton className="btn-secondary wide danger-text" pendingText="Saindo…">
           <LogoutIcon size={18} /> Sair da conta
-        </button>
+        </SubmitButton>
       </form>
     </main>
   );

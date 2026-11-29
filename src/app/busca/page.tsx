@@ -1,3 +1,4 @@
+import Form from "next/form";
 import { ItemRow } from "../ui/item-row";
 import { SearchIcon } from "../ui/icons";
 import { TabBar } from "../ui/tab-bar";
@@ -33,7 +34,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   return (
     <main className="screen no-topbar">
       <h1 className="large-title">Buscar</h1>
-      <form className="search-field" action="/busca" method="get" role="search">
+      <Form className="search-field" action="/busca" role="search">
         <SearchIcon size={20} />
         <input
           name="q"
@@ -43,7 +44,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           enterKeyHint="search"
           autoFocus={!q}
         />
-      </form>
+      </Form>
 
       {error && <p className="error">Erro ao buscar: {error}</p>}
       {term && !error && (

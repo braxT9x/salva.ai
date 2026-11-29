@@ -6,6 +6,7 @@ import { BackIcon, ComposeIcon, FolderIcon, TrashIcon } from "../../ui/icons";
 import { ItemRow } from "../../ui/item-row";
 import { Sheet } from "../../ui/sheet";
 import { TabBar } from "../../ui/tab-bar";
+import { SubmitButton } from "../../ui/submit-button";
 import { TopBar } from "../../ui/top-bar";
 import { RenameFolder } from "./rename";
 import { ITEM_FIELDS, getFolders, type Item } from "@/lib/items";
@@ -37,7 +38,7 @@ export default async function FolderPage({ params }: { params: Promise<{ id: str
               <p className="muted">Os itens continuam salvos no Início; só a pasta “{folder.name}” some.</p>
               <form action={deleteFolder}>
                 <input type="hidden" name="id" value={folder.id} />
-                <button type="submit" className="btn-danger">Apagar pasta</button>
+                <SubmitButton className="btn-danger" pendingText="Apagando…">Apagar pasta</SubmitButton>
               </form>
             </Sheet>
             <AddButton folders={folders} folderId={folder.id} />

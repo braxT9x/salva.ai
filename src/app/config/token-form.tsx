@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { SubmitButton } from "../ui/submit-button";
 import { createToken, type TokenState } from "./actions";
 
 export function TokenForm() {
@@ -11,7 +12,7 @@ export function TokenForm() {
     <div className="stack">
       <form action={action} className="add-row">
         <input name="label" placeholder="Nome (ex.: iPhone, Chrome)" autoComplete="off" />
-        <button type="submit" disabled={pending}>{pending ? "Gerando…" : "Gerar token"}</button>
+        <SubmitButton pendingText="Gerando…">Gerar token</SubmitButton>
       </form>
       {state.error && <p className="error">{state.error}</p>}
       {state.token && (

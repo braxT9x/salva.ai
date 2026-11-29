@@ -5,6 +5,7 @@ import type { Folder } from "@/lib/items";
 import { addItem, type FormState } from "./actions";
 import { PlusIcon } from "./ui/icons";
 import { Sheet } from "./ui/sheet";
+import { SubmitButton } from "./ui/submit-button";
 
 /** Botão "+" que abre a folha para salvar um link. */
 export function AddButton({ folders, folderId }: { folders: Folder[]; folderId?: string }) {
@@ -42,7 +43,7 @@ function AddForm({ folders, folderId, onDone }: { folders: Folder[]; folderId?: 
           </select>
         </label>
       )}
-      <button type="submit" className="btn-primary" disabled={pending}>{pending ? "Salvando…" : "Salvar"}</button>
+      <SubmitButton className="btn-primary" pendingText="Salvando…">Salvar</SubmitButton>
       {state.error && <p className="error">{state.error}</p>}
     </form>
   );
