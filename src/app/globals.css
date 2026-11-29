@@ -1,0 +1,138 @@
+:root {
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --text: #1d1c1a;
+  --muted: #6d6a64;
+  --line: #e6e3dd;
+  --accent: #e8572a;
+  --accent-text: #ffffff;
+  --danger: #c0392b;
+  --radius: 14px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151514;
+    --surface: #1f1e1c;
+    --text: #f0eee9;
+    --muted: #a09c94;
+    --line: #2f2d2a;
+    --accent: #f06a3f;
+    --danger: #e5675a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+input, textarea, button { font: inherit; color: inherit; }
+
+input, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  outline: none;
+  font-size: 16px; /* evita zoom no iPhone */
+}
+input:focus, textarea:focus { border-color: var(--accent); }
+
+button {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:disabled { opacity: 0.6; }
+
+.link-btn {
+  background: none;
+  color: var(--muted);
+  padding: 4px 0;
+  font-weight: 500;
+  font-size: 14px;
+}
+.link-btn.danger { color: var(--danger); }
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+}
+
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; }
+.brand.big { font-size: 28px; margin-bottom: 24px; }
+.brand-mark {
+  width: 14px; height: 18px; background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+}
+
+.add { display: grid; gap: 8px; margin-bottom: 16px; justify-items: start; }
+.add-row, .add-extra { display: flex; gap: 8px; width: 100%; }
+.add-extra { flex-direction: column; }
+
+.search { margin-bottom: 12px; }
+
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 4px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; padding: 6px 12px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line);
+  font-size: 14px; color: var(--muted);
+}
+.chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.chip.small { padding: 2px 8px; font-size: 12px; }
+
+.list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.card-link { display: block; }
+.thumb { width: 100%; max-height: 220px; object-fit: cover; display: block; background: var(--line); }
+.card-body { padding: 12px 14px 4px; }
+.card-body h2 { font-size: 16px; margin: 4px 0; line-height: 1.35; overflow-wrap: anywhere; }
+.desc {
+  margin: 0; color: var(--muted); font-size: 14px;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.author { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.note { margin: 8px 14px 0; padding: 8px 10px; border-left: 3px solid var(--accent); font-size: 14px; }
+.card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 14px 10px; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.meta { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.badge { padding: 1px 8px; border-radius: 6px; background: var(--line); color: var(--text); font-weight: 600; }
+.src-x { background: #1d1c1a; color: #fff; }
+.src-youtube { background: #e62117; color: #fff; }
+.src-instagram { background: #c13584; color: #fff; }
+.src-reddit { background: #ff4500; color: #fff; }
+.src-linkedin { background: #0a66c2; color: #fff; }
+.src-tiktok { background: #25f4ee; color: #000; }
+
+.empty { color: var(--muted); text-align: center; padding: 40px 0; }
+.error { color: var(--danger); font-size: 14px; margin: 4px 0; }
+
+.login { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; max-width: 380px; }
+.login-form { display: grid; gap: 10px; }
+
+@media (max-width: 480px) {
+  .add-row { flex-direction: column; }
+  .add-row button { width: 100%; }
+}
