@@ -8,7 +8,17 @@ const status = (text, kind = "") => {
 
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 $("title").textContent = tab?.title || "Página atual";
-$("url").textContent = tab?.url || "";
+let host = "";
+try {
+  host = new URL(tab.url).hostname.replace(/^www\./, "");
+} catch {}
+$("url").textContent = host || tab?.url || "";
+$("url").title = tab?.url || "";
+if (tab?.favIconUrl && /^https?:|^data:/.test(tab.favIconUrl)) {
+  $("favicon").src = tab.favIconUrl;
+  $("favicon").hidden = false;
+  $("favicon").onerror = () => ($("favicon").hidden = true);
+}
 
 const config = await getConfig();
 if (!config.appUrl || !config.token) {
@@ -39,4 +49,6 @@ $("save").addEventListener("click", async () => {
   }
 });
 
-$("tags").focus();
+$("save").focus();
+// Enter no campo de etiquetas também salva.
+$("tags").addEventListener("keydown", (e) => e.key === "Enter" && $("save").click());
