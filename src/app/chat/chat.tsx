@@ -93,27 +93,47 @@ export function Chat({ itemId, itemTitle }: { itemId?: string; itemTitle?: strin
   }, [messages, pending]);
 
   useEffect(() => {
-    // No iPhone o teclado não encolhe a página: acompanha a área visível (visualViewport)
-    // para a caixa de texto e as sugestões ficarem logo acima do teclado.
+    // No iPhone o teclado não encolhe a página. A tela do chat fica presa no topo com a
+    // altura da área visível (visualViewport), e só a lista de mensagens rola.
+    // Antes a página inteira também rolava por baixo e o chat "corria atrás" dela,
+    // o que fazia a tela trepidar.
     const vv = window.visualViewport;
     const root = document.documentElement;
-    if (!vv) return;
+    let frame = 0;
+
     const update = () => {
-      root.style.setProperty("--vvh", `${vv.height}px`);
-      root.style.setProperty("--vvtop", `${vv.offsetTop}px`);
-      root.toggleAttribute("data-keyboard", window.innerHeight - vv.height > 120);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const h = vv ? vv.height : window.innerHeight;
+        root.style.setProperty("--vvh", `${Math.round(h)}px`);
+        root.toggleAttribute("data-keyboard", window.innerHeight - h > 120);
+        // O iPhone empurra a página para cima ao abrir o teclado: devolve para o topo.
+        if (window.scrollY !== 0) window.scrollTo(0, 0);
+      });
     };
+
+    // Bloqueia o arrasto em tudo que não é a lista de mensagens (ou um campo com rolagem),
+    // para a página de trás nunca rolar.
+    const onTouchMove = (e: TouchEvent) => {
+      const el = (e.target as HTMLElement).closest(".chat-log, textarea, .suggestions");
+      if (el && el.scrollHeight > el.clientHeight + 1) return;
+      if (el?.classList.contains("suggestions")) return; // rola para o lado
+      e.preventDefault();
+    };
+
+    root.classList.add("lock-scroll");
     update();
-    document.body.style.overflow = "hidden";
-    vv.addEventListener("resize", update);
-    vv.addEventListener("scroll", update);
+    vv?.addEventListener("resize", update);
+    window.addEventListener("scroll", update, { passive: true });
+    document.addEventListener("touchmove", onTouchMove, { passive: false });
     return () => {
-      vv.removeEventListener("resize", update);
-      vv.removeEventListener("scroll", update);
+      cancelAnimationFrame(frame);
+      vv?.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update);
+      document.removeEventListener("touchmove", onTouchMove);
+      root.classList.remove("lock-scroll");
       root.style.removeProperty("--vvh");
-      root.style.removeProperty("--vvtop");
       root.removeAttribute("data-keyboard");
-      document.body.style.overflow = "";
     };
   }, []);
 
