@@ -384,7 +384,7 @@ textarea { resize: vertical; }
   position: fixed;
   left: 0;
   right: 0;
-  top: var(--vvtop, 0px);
+  top: 0;
   height: var(--vvh, 100dvh);
   min-height: 0;
   padding: 0;
@@ -641,3 +641,6 @@ button.is-pending { gap: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .spinner, .bone, .typing-dots i { animation-duration: 2.4s; }
 }
+
+/* Enquanto o chat está aberto, a página de trás não rola (evita a tela trepidar no iPhone). */
+html.lock-scroll, html.lock-scroll body { overflow: hidden; overscroll-behavior: none; height: 100%; }
