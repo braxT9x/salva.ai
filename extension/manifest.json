@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Salva Aí",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Salve a página ou o link no seu Salva Aí com um clique.",
   "action": {
     "default_title": "Salvar no Salva Aí",
