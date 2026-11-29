@@ -136,3 +136,32 @@ button:disabled { opacity: 0.6; }
   .add-row { flex-direction: column; }
   .add-row button { width: 100%; }
 }
+
+/* Configurações */
+.top-actions { display: flex; gap: 16px; align-items: center; }
+.config h1 { font-size: 24px; margin: 8px 0 16px; }
+.config section {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 16px;
+}
+.config h2 { font-size: 17px; margin: 0 0 8px; }
+.muted { color: var(--muted); font-size: 14px; }
+.stack { display: grid; gap: 8px; margin: 12px 0; }
+.token-box {
+  display: grid; gap: 8px; padding: 12px; border-radius: 12px;
+  border: 1px dashed var(--accent); background: var(--bg);
+}
+.token-box p { margin: 0; font-size: 14px; font-weight: 600; }
+.token-box code { font-size: 13px; overflow-wrap: anywhere; }
+.token-box button { justify-self: start; }
+.token-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+.token-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+.steps { padding-left: 20px; margin: 8px 0; display: grid; gap: 8px; font-size: 15px; }
+.steps ul { padding-left: 18px; margin: 6px 0 0; display: grid; gap: 4px; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px;
+  overflow-wrap: anywhere;
+}
+.copy { display: inline-flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.copy .link-btn { padding: 0; font-size: 13px; color: var(--accent); }

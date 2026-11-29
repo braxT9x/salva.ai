@@ -89,3 +89,10 @@ revoke all on function public.token_ok from public;
 grant execute on function public.token_ok to anon, authenticated;
 revoke all on function public.save_item from public;
 grant execute on function public.save_item to anon, authenticated;
+
+-- Passo 2: o próprio app gera e apaga tokens (tela Configurações).
+alter table public.api_tokens alter column user_id set default auth.uid();
+alter table public.api_tokens add column if not exists id uuid not null default gen_random_uuid() unique;
+create policy "dono vê os próprios tokens" on public.api_tokens for select using (user_id = (select auth.uid()));
+create policy "dono cria os próprios tokens" on public.api_tokens for insert with check (user_id = (select auth.uid()));
+create policy "dono apaga os próprios tokens" on public.api_tokens for delete using (user_id = (select auth.uid()));

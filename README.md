@@ -30,14 +30,11 @@ Funciona no computador e no iPhone (instalado na tela de início).
 2. Em **Environment Variables**, adicione as duas do [`.env.example`](.env.example) (URL e anon key do Supabase).
 3. **Deploy**.
 
-### Token para o Atalho e a extensão
+### Atalho do iPhone e extensão do Chrome
 
-O token pessoal fica guardado no banco só como hash. Para criar um, rode no SQL Editor (troque os valores):
-
-```sql
-insert into public.api_tokens (token_hash, user_id, label)
-values (encode(extensions.digest('SEU-TOKEN-LONGO', 'sha256'), 'hex'), 'SEU-USER-UID', 'iphone');
-```
+No app, abra **Configurações**: lá você gera o token pessoal e tem o passo a passo do Atalho
+(menu Compartilhar do iPhone) e da extensão do Chrome (pasta [`extension/`](extension), também
+disponível para baixar como `/salva-ai-chrome.zip`).
 
 ### 3. Instalar no iPhone
 
@@ -69,5 +66,5 @@ O campo `url` também aceita um texto qualquer que contenha um link (o que o men
 ## Próximos passos
 
 1. ~~Base do app~~
-2. Atalho do iPhone no menu Compartilhar + extensão do Chrome
+2. ~~Atalho do iPhone no menu Compartilhar + extensão do Chrome~~
 3. Agente (Claude) para buscar e resumir o que foi salvo

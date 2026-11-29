@@ -84,9 +84,12 @@ export default async function Home({
           <span className="brand-mark" aria-hidden />
           Salva Aí
         </Link>
-        <form action={signOut}>
-          <button className="link-btn" type="submit">Sair</button>
-        </form>
+        <div className="top-actions">
+          <Link href="/config" className="link-btn">Configurações</Link>
+          <form action={signOut}>
+            <button className="link-btn" type="submit">Sair</button>
+          </form>
+        </div>
       </header>
 
       <AddForm />
