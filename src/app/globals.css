@@ -644,3 +644,53 @@ button.is-pending { gap: 8px; }
 
 /* Enquanto o chat está aberto, a página de trás não rola (evita a tela trepidar no iPhone). */
 html.lock-scroll, html.lock-scroll body { overflow: hidden; overscroll-behavior: none; height: 100%; }
+
+/* Histórico de conversas */
+.history-row { display: flex; align-items: center; }
+.grow-link { flex: 1; min-width: 0; }
+.history-text { display: grid; gap: 2px; min-width: 0; }
+.history-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-delete { width: 48px; height: 52px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.history-delete:active { color: var(--danger); }
+.chat .pill-group > a + a, .chat .pill-group > button + button { margin-left: 0; }
+
+/* Chat sobre um item ("Resumir com IA") */
+.quote-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+}
+.quote-card:active { opacity: 0.7; }
+.quote-thumb { width: 52px; height: 52px; flex: none; border-radius: 10px; object-fit: cover; background: var(--surface-2); }
+.quote-thumb.thumb-empty { width: 52px; height: 52px; }
+.bubble-quote {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: -2px 0 6px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: 13px;
+  opacity: 0.9;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bubble-quote svg { flex: none; }
+.reply-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 22px 6px;
+  font-size: 13px;
+  color: var(--muted);
+  min-width: 0;
+}
+.reply-bar span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.reply-bar svg { flex: none; color: var(--accent); }

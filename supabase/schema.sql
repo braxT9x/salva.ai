@@ -182,3 +182,33 @@ revoke all on function public.ai_context from public;
 revoke all on function public.apply_ai from public;
 grant execute on function public.ai_context to anon, authenticated;
 grant execute on function public.apply_ai to anon, authenticated;
+
+-- Conversas do Chat salvas (sessões).
+create table if not exists public.chat_sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  title text not null default 'Nova conversa',
+  item_id uuid references public.items (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists chat_sessions_user_idx on public.chat_sessions (user_id, updated_at desc);
+alter table public.chat_sessions enable row level security;
+drop policy if exists "dono vê e edita as próprias conversas" on public.chat_sessions;
+create policy "dono vê e edita as próprias conversas" on public.chat_sessions
+  for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+create table if not exists public.chat_messages (
+  id bigint generated always as identity primary key,
+  session_id uuid not null references public.chat_sessions (id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  role text not null check (role in ('user', 'assistant')),
+  content text not null,
+  sources jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists chat_messages_session_idx on public.chat_messages (session_id, id);
+alter table public.chat_messages enable row level security;
+drop policy if exists "dono vê e edita as próprias mensagens" on public.chat_messages;
+create policy "dono vê e edita as próprias mensagens" on public.chat_messages
+  for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));

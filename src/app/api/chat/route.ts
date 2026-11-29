@@ -129,9 +129,50 @@ ${items.length ? items.map((it, i) => describe(it, i + 1)).join("\n\n") : "(nenh
         created_at: it.created_at,
       }))
       .filter((s) => used.has(s.n));
-    return NextResponse.json({ answer, sources });
+    const sessionId = await persist(supabase, {
+      sessionId: typeof body.sessionId === "string" ? body.sessionId : null,
+      itemId: typeof body.itemId === "string" && body.itemId ? body.itemId : null,
+      question: last.content,
+      answer,
+      sources,
+    });
+    return NextResponse.json({ answer, sources, sessionId });
   } catch (err) {
     console.error("[chat]", (err as Error).message);
     return NextResponse.json({ error: (err as Error).message }, { status: 502 });
+  }
+}
+
+/**
+ * Guarda a pergunta e a resposta na conversa (cria a conversa na primeira pergunta).
+ * Se as tabelas de conversa ainda não existirem, o chat continua funcionando sem guardar.
+ */
+async function persist(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  p: { sessionId: string | null; itemId: string | null; question: string; answer: string; sources: unknown[] },
+): Promise<string | null> {
+  try {
+    let id = p.sessionId;
+    if (!id) {
+      const title = p.question.replace(/\s+/g, " ").trim().slice(0, 70) || "Nova conversa";
+      const { data, error } = await supabase
+        .from("chat_sessions")
+        .insert({ title, item_id: p.itemId })
+        .select("id")
+        .single();
+      if (error) throw error;
+      id = data.id as string;
+    } else {
+      await supabase.from("chat_sessions").update({ updated_at: new Date().toISOString() }).eq("id", id);
+    }
+    const { error } = await supabase.from("chat_messages").insert([
+      { session_id: id, role: "user", content: p.question },
+      { session_id: id, role: "assistant", content: p.answer, sources: p.sources },
+    ]);
+    if (error) throw error;
+    return id;
+  } catch (err) {
+    console.error("[chat] não salvou a conversa:", (err as Error).message);
+    return p.sessionId;
   }
 }
