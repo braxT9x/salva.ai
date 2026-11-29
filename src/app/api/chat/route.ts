@@ -113,6 +113,7 @@ ${items.length ? items.map((it, i) => describe(it, i + 1)).join("\n\n") : "(nenh
       .filter((s) => used.has(s.n));
     return NextResponse.json({ answer, sources });
   } catch (err) {
+    console.error("[chat]", (err as Error).message);
     return NextResponse.json({ error: (err as Error).message }, { status: 502 });
   }
 }
