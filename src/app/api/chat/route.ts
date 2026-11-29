@@ -13,11 +13,12 @@ type Item = {
   image_url: string | null;
   site_name: string | null;
   note: string | null;
+  summary?: string | null;
   tags: string[];
   created_at: string;
 };
 
-const FIELDS = "id,url,source,title,description,content,author,image_url,site_name,note,tags,created_at";
+const BASE_FIELDS = "id,url,source,title,description,content,author,image_url,site_name,note,tags,created_at";
 const STOPWORDS = new Set(
   "a o as os um uma de da do das dos e em no na nos nas que qual quais quem como pra para por com sem sobre eu me meu minha voce você isso esse essa este esta aquele aquela tem ter foi era sao são ser mais menos muito pouco ja já salvei salvou salvo coisa coisas algo alguma algum tudo todos todas the and of to in on for what about".split(" "),
 );
@@ -43,6 +44,7 @@ function describe(item: Item, n: number): string {
     `Link: ${item.url}`,
     item.tags.length ? `Etiquetas: ${item.tags.join(", ")}` : "",
     item.note ? `Minha nota: ${item.note}` : "",
+    item.summary ? `Resumo: ${item.summary}` : "",
     `Conteúdo: ${(item.content || item.description || "(sem texto)").slice(0, 1500)}`,
   ]
     .filter(Boolean)
@@ -63,23 +65,28 @@ export async function POST(req: NextRequest) {
   const last = [...messages].reverse().find((m) => m.role === "user");
   if (!last) return NextResponse.json({ error: "Escreva uma pergunta." }, { status: 400 });
 
+  // Usa a coluna summary se ela já existir no banco.
+  const probe = await supabase.from("items").select("summary").limit(1);
+  const FIELDS: string = probe.error ? BASE_FIELDS : `${BASE_FIELDS},summary`;
+  const searchCols = ["title", "description", "content", "note", "author", "url", ...(probe.error ? [] : ["summary"])];
+
   // Monta o contexto: o item escolhido, ou os itens que combinam com as palavras da conversa.
   let items: Item[] = [];
   if (typeof body.itemId === "string" && body.itemId) {
     const { data } = await supabase.from("items").select(FIELDS).eq("id", body.itemId).limit(1);
-    items = (data ?? []) as Item[];
+    items = (data ?? []) as unknown as Item[];
   }
   const recentUserText = messages.filter((m) => m.role === "user").slice(-3).map((m) => m.content).join(" ");
   const words = keywords(recentUserText);
   if (words.length) {
     const filters = words
-      .flatMap((w) => ["title", "description", "content", "note", "author", "url"].map((c) => `${c}.ilike.%${w}%`))
+      .flatMap((w) => searchCols.map((c) => `${c}.ilike.%${w}%`))
       .join(",");
     const { data } = await supabase.from("items").select(FIELDS).or(filters).order("created_at", { ascending: false }).limit(60);
     // Ordena pelos que combinam com mais palavras.
-    const scored = ((data ?? []) as Item[])
+    const scored = ((data ?? []) as unknown as Item[])
       .map((it) => {
-        const hay = [it.title, it.description, it.content, it.note, it.author, it.tags.join(" ")]
+        const hay = [it.title, it.summary, it.description, it.content, it.note, it.author, it.tags.join(" ")]
           .join(" ")
           .toLowerCase()
           .normalize("NFD")
@@ -92,7 +99,7 @@ export async function POST(req: NextRequest) {
   }
   if (items.length < 5) {
     const { data } = await supabase.from("items").select(FIELDS).order("created_at", { ascending: false }).limit(15);
-    for (const it of (data ?? []) as Item[]) if (!items.some((i) => i.id === it.id)) items.push(it);
+    for (const it of (data ?? []) as unknown as Item[]) if (!items.some((i) => i.id === it.id)) items.push(it);
   }
   items = items.slice(0, 20);
 

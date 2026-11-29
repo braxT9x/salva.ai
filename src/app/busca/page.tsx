@@ -16,12 +16,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   if (term) {
     const supabase = await createClient();
     const like = `%${term}%`;
-    const res = await supabase
-      .from("items")
-      .select(ITEM_FIELDS)
-      .or(["title", "description", "content", "note", "author", "url"].map((c) => `${c}.ilike.${like}`).join(","))
-      .order("created_at", { ascending: false })
-      .limit(100);
+    const search = (cols: string[]) =>
+      supabase
+        .from("items")
+        .select(ITEM_FIELDS)
+        .or(cols.map((c) => `${c}.ilike.${like}`).join(","))
+        .order("created_at", { ascending: false })
+        .limit(100);
+    const cols = ["title", "description", "content", "note", "author", "url"];
+    let res = await search([...cols, "summary"]); // inclui o resumo da IA
+    if (res.error) res = await search(cols);
     list = (res.data ?? []) as Item[];
     error = res.error?.message;
   }
