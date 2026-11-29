@@ -85,6 +85,7 @@ export default async function Home({
           Salva Aí
         </Link>
         <div className="top-actions">
+          <Link href="/chat" className="link-btn accent">Perguntar</Link>
           <Link href="/config" className="link-btn">Configurações</Link>
           <form action={signOut}>
             <button className="link-btn" type="submit">Sair</button>
@@ -161,10 +162,13 @@ export default async function Home({
                   <Link key={t} href={href({ tag: t })} className="chip tag small">#{t}</Link>
                 ))}
               </div>
-              <form action={deleteItem}>
-                <input type="hidden" name="id" value={item.id} />
-                <button type="submit" className="link-btn danger">Apagar</button>
-              </form>
+              <div className="card-actions">
+                <Link href={`/chat?item=${item.id}`} className="link-btn accent">Resumir</Link>
+                <form action={deleteItem}>
+                  <input type="hidden" name="id" value={item.id} />
+                  <button type="submit" className="link-btn danger">Apagar</button>
+                </form>
+              </div>
             </div>
           </li>
         ))}
