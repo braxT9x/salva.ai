@@ -4,6 +4,7 @@ import { useActionState, useEffect, type ReactNode } from "react";
 import { createFolder, renameFolder, type FormState } from "../actions";
 import { FolderGlyph } from "../ui/icons";
 import { Sheet } from "../ui/sheet";
+import { SubmitButton } from "../ui/submit-button";
 
 export function NewFolderForm({ onDone }: { onDone: () => void }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createFolder, {});
@@ -13,7 +14,7 @@ export function NewFolderForm({ onDone }: { onDone: () => void }) {
   return (
     <form action={action} className="form-stack">
       <input name="name" placeholder="Nome da pasta" required maxLength={60} autoComplete="off" autoFocus />
-      <button type="submit" className="btn-primary" disabled={pending}>{pending ? "Criando…" : "Criar pasta"}</button>
+      <SubmitButton className="btn-primary" pendingText="Criando…">Criar pasta</SubmitButton>
       {state.error && <p className="error">{state.error}</p>}
     </form>
   );
@@ -28,7 +29,7 @@ export function RenameFolderForm({ id, name, onDone }: { id: string; name: strin
     <form action={action} className="form-stack">
       <input type="hidden" name="id" value={id} />
       <input name="name" defaultValue={name} required maxLength={60} autoComplete="off" autoFocus />
-      <button type="submit" className="btn-primary" disabled={pending}>{pending ? "Salvando…" : "Renomear"}</button>
+      <SubmitButton className="btn-primary" pendingText="Salvando…">Renomear</SubmitButton>
       {state.error && <p className="error">{state.error}</p>}
     </form>
   );
@@ -41,10 +42,10 @@ export function SuggestionChip({ name, icon }: { name: string; icon: string }) {
     <form action={action}>
       <input type="hidden" name="name" value={name} />
       <input type="hidden" name="icon" value={icon} />
-      <button type="submit" className="chip suggestion" disabled={pending} title={state.error}>
+      <SubmitButton className="chip suggestion" title={state.error} pendingText={name}>
         <FolderGlyph icon={icon} size={16} />
         {name}
-      </button>
+      </SubmitButton>
       {state.error && <p className="error">{state.error}</p>}
     </form>
   );

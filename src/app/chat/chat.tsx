@@ -191,7 +191,12 @@ export function Chat({ itemId, itemTitle }: { itemId?: string; itemTitle?: strin
             <Answer key={i} msg={m} />
           ),
         )}
-        {pending && <div className="answer typing">Procurando nos seus salvos…</div>}
+        {pending && (
+          <div className="answer typing" role="status">
+            <span className="typing-dots" aria-hidden><i /><i /><i /></span>
+            <span className="muted">Procurando nos seus salvos…</span>
+          </div>
+        )}
         <div ref={endRef} />
       </div>
 

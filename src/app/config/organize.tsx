@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { organizeBatch } from "../actions";
+import { Spinner } from "../ui/spinner";
 
 /** Botão que organiza com IA tudo que ainda não foi organizado, em lotes. */
 export function OrganizeButton() {
@@ -35,7 +36,13 @@ export function OrganizeButton() {
   return (
     <div className="stack">
       <button type="button" className="btn-primary" onClick={run} disabled={running}>
-        {running ? "Organizando…" : "Organizar itens antigos"}
+        {running ? (
+          <>
+            <Spinner size={16} /> Organizando…
+          </>
+        ) : (
+          "Organizar itens antigos"
+        )}
       </button>
       {msg && <p className="muted">{msg}</p>}
     </div>

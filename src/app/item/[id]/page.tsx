@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { deleteItem } from "../../actions";
 import { BackIcon, OpenIcon, SourceMark, SparkIcon, TrashIcon } from "../../ui/icons";
 import { Thumb } from "../../ui/thumb";
+import { SubmitButton } from "../../ui/submit-button";
 import { TopBar } from "../../ui/top-bar";
 import { FolderPicker, ItemEditor } from "./editors";
 import { ITEM_FIELDS, displayTitle, getFolders, relativeTime, sourceName, type Item } from "@/lib/items";
@@ -36,9 +37,9 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
             </a>
             <form action={deleteItem}>
               <input type="hidden" name="id" value={item.id} />
-              <button type="submit" className="pill-btn danger" aria-label="Apagar">
+              <SubmitButton className="pill-btn danger" aria-label="Apagar">
                 <TrashIcon />
-              </button>
+              </SubmitButton>
             </form>
           </>
         }

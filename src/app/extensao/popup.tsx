@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Spinner } from "../ui/spinner";
 
 type Tab = { url: string; title: string; favIconUrl?: string };
 type Init = { type: "salva:init"; tab: Tab; token: string; version?: string };
@@ -141,7 +142,15 @@ export function ExtensionPopup() {
             </button>
           ) : (
             <button ref={saveRef} type="submit" className="ext-primary" disabled={!canSave || status.kind === "saving" || status.kind === "ok"}>
-              {status.kind === "saving" ? "Salvando…" : status.kind === "ok" ? "Salvo ✓" : "Salvar"}
+              {status.kind === "saving" ? (
+                <>
+                  <Spinner size={16} /> Salvando…
+                </>
+              ) : status.kind === "ok" ? (
+                "Salvo ✓"
+              ) : (
+                "Salvar"
+              )}
             </button>
           )}
           <p className={`ext-status ${status.kind}`}>
