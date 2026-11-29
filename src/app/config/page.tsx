@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { signOut } from "../actions";
+import { BackIcon, LogoutIcon } from "../ui/icons";
+import { TopBar } from "../ui/top-bar";
 import { deleteToken } from "./actions";
 import { CopyText } from "./copy-text";
 import { TokenForm } from "./token-form";
@@ -19,16 +22,16 @@ export default async function ConfigPage() {
   const apiUrl = `${origin}/api/save`;
 
   return (
-    <main className="wrap config">
-      <header className="top">
-        <Link href="/" className="brand">
-          <span className="brand-mark" aria-hidden />
-          Salva Aí
-        </Link>
-        <Link href="/" className="link-btn">← Voltar</Link>
-      </header>
+    <main className="screen config">
+      <TopBar
+        left={
+          <Link href="/" className="pill-btn" aria-label="Voltar">
+            <BackIcon />
+          </Link>
+        }
+      />
 
-      <h1>Configurações</h1>
+      <h1 className="large-title">Ajustes</h1>
 
       <section>
         <h2>1. Seu token pessoal</h2>
@@ -115,6 +118,12 @@ export default async function ConfigPage() {
           <strong> Salvar no Salva Aí</strong>. Atalho de teclado: <strong>Alt+Shift+S</strong>.
         </p>
       </section>
+
+      <form action={signOut}>
+        <button type="submit" className="btn-secondary wide danger-text">
+          <LogoutIcon size={18} /> Sair da conta
+        </button>
+      </form>
     </main>
   );
 }

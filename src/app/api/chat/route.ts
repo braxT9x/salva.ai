@@ -10,12 +10,14 @@ type Item = {
   description: string | null;
   content: string | null;
   author: string | null;
+  image_url: string | null;
+  site_name: string | null;
   note: string | null;
   tags: string[];
   created_at: string;
 };
 
-const FIELDS = "id,url,source,title,description,content,author,note,tags,created_at";
+const FIELDS = "id,url,source,title,description,content,author,image_url,site_name,note,tags,created_at";
 const STOPWORDS = new Set(
   "a o as os um uma de da do das dos e em no na nos nas que qual quais quem como pra para por com sem sobre eu me meu minha voce você isso esse essa este esta aquele aquela tem ter foi era sao são ser mais menos muito pouco ja já salvei salvou salvo coisa coisas algo alguma algum tudo todos todas the and of to in on for what about".split(" "),
 );
@@ -109,7 +111,16 @@ ${items.length ? items.map((it, i) => describe(it, i + 1)).join("\n\n") : "(nenh
     const answer = await generate(system, messages);
     const used = new Set([...answer.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])));
     const sources = items
-      .map((it, i) => ({ n: i + 1, id: it.id, title: it.title ?? it.url, url: it.url }))
+      .map((it, i) => ({
+        n: i + 1,
+        id: it.id,
+        title: it.title,
+        url: it.url,
+        source: it.source,
+        site_name: it.site_name,
+        image_url: it.image_url,
+        created_at: it.created_at,
+      }))
       .filter((s) => used.has(s.n));
     return NextResponse.json({ answer, sources });
   } catch (err) {
