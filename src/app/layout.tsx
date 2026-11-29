@@ -4,6 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Salva Aí",
   description: "Tudo o que você salvou, num lugar só.",
+  openGraph: { title: "Salva Aí", description: "Tudo o que você salvou, num lugar só.", siteName: "Salva Aí" },
   appleWebApp: { capable: true, title: "Salva Aí", statusBarStyle: "default" },
 };
 
@@ -12,8 +13,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f6f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#151514" },
+    { media: "(prefers-color-scheme: light)", color: "#f2f2f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 };
 

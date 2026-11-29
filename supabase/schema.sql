@@ -96,3 +96,19 @@ alter table public.api_tokens add column if not exists id uuid not null default 
 create policy "dono vê os próprios tokens" on public.api_tokens for select using (user_id = (select auth.uid()));
 create policy "dono cria os próprios tokens" on public.api_tokens for insert with check (user_id = (select auth.uid()));
 create policy "dono apaga os próprios tokens" on public.api_tokens for delete using (user_id = (select auth.uid()));
+
+-- Pastas (redesign): cada item pode estar em uma pasta.
+create table if not exists public.folders (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 60),
+  icon text,
+  created_at timestamptz not null default now()
+);
+create index if not exists folders_user_idx on public.folders (user_id, created_at);
+alter table public.folders enable row level security;
+drop policy if exists "dono vê e edita as próprias pastas" on public.folders;
+create policy "dono vê e edita as próprias pastas" on public.folders
+  for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+alter table public.items add column if not exists folder_id uuid references public.folders (id) on delete set null;
+create index if not exists items_folder_idx on public.items (folder_id);
