@@ -41,6 +41,6 @@ export async function middleware(request: NextRequest) {
 export const config = {
   // Não passa pela checagem de login: a API (usa token próprio), arquivos estáticos e ícones.
   matcher: [
-    "/((?!api/|_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest).*)",
+    "/((?!api/|extensao|_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest).*)",
   ],
 };

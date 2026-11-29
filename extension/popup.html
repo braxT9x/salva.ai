@@ -1,34 +1,14 @@
 <!doctype html>
 <html lang="pt-BR">
 <head><meta charset="utf-8" /><link rel="stylesheet" href="style.css" /></head>
-<body>
-  <main class="popup">
-    <header class="head">
-      <div class="brand"><img src="icons/icon48.png" alt="" />Salva Aí</div>
-      <a href="#" id="open-app" class="pill">Abrir app</a>
-    </header>
-
-    <section class="page">
-      <img id="favicon" class="favicon" alt="" hidden />
-      <div class="page-text">
-        <strong id="title">…</strong>
-        <span id="url"></span>
-      </div>
-    </section>
-
-    <details class="extras">
-      <summary>Etiquetas e nota <span>(opcional)</span></summary>
-      <div class="extras-body">
-        <label>Etiquetas <input id="tags" placeholder="ideias, ler depois" autocomplete="off" /></label>
-        <label>Nota <textarea id="note" rows="2" placeholder="Por que salvou?"></textarea></label>
-      </div>
-    </details>
-
-    <button id="save" class="primary">Salvar</button>
-    <p class="status" id="status">A pasta, as etiquetas e o resumo são feitos sozinhos.</p>
-
-    <footer class="foot"><a href="#" id="open-options">Configurar</a></footer>
-  </main>
+<body class="shell">
+  <!-- A janelinha de verdade vem do app (página /extensao), então atualiza a cada deploy. -->
+  <div id="loading" class="shell-msg">Carregando…</div>
+  <div id="offline" class="shell-msg" hidden>
+    <p>Não consegui abrir o Salva Aí. Confira a internet ou o endereço do app.</p>
+    <button id="open-options" class="primary">Configurar</button>
+  </div>
+  <iframe id="app" title="Salva Aí" hidden></iframe>
   <script type="module" src="popup.js"></script>
 </body>
 </html>
